@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Enduro GP · Temporada 2026</title>
+<style>
+  :root{--fundo:#070b16;--painel:rgba(10,15,30,.72);--borda:rgba(255,255,255,.12);--texto:#eef2f8;--suave:#9aa6b8;--acento:#e10600;--ok:#22c55e;--aviso:#facc15}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+  #cena{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  .num{font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+
+  /* HUD */
+  #hud{position:fixed;inset:0;pointer-events:none}
+  .caixa{background:var(--painel);border:1px solid var(--borda);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 14px}
+  .rotulo{font-size:10px;letter-spacing:.14em;color:var(--suave);font-weight:700;text-transform:uppercase}
+  .topo{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .gp{display:flex;gap:10px;align-items:center;max-width:34vw}
+  .gp .bandeira,.sigla{font-size:13px;font-weight:800;letter-spacing:.06em;background:#fff;color:#0b1020;border-radius:5px;padding:3px 6px;line-height:1}
+  .gp b{display:block;font-size:15px}
+  .gp small{display:block;color:var(--suave);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .central{text-align:center;min-width:190px}
+  .grande{font-size:34px;font-weight:800;line-height:1.05}
+  .barra{height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;margin-top:6px}
+  .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .2s}
+  .tempo{text-align:right;min-width:110px}
+  .tempo.alerta .grande{color:#ff5a5a}
+  .centro{display:flex;gap:10px;align-items:flex-start}
+  .velo{display:flex;align-items:center;gap:12px;min-width:200px}
+  .velo .grande{font-size:34px}
+  .vacuo{color:#38bdf8}
+  .velo .marcha{font-size:30px;font-weight:800;color:var(--aviso);min-width:24px;text-align:center}
+  .rpm{width:170px;height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-top:6px}
+  .rpm i{display:block;height:100%;background:linear-gradient(90deg,#22c55e 0 60%,#facc15 60% 85%,#ef4444 85%)}
+  .info{position:absolute;top:96px;left:12px;font-size:13px;line-height:1.7;min-width:170px}
+  .info span{color:var(--suave)}
+  #hDica{transition:background .15s,border-color .15s}
+  #hDica.frear{background:rgba(150,12,12,.82);border-color:#ff4d4d}
+  #hDica.frear #hDicaRot{color:#ffd2d2}
+  #hDicaSeta{display:inline-block;min-width:30px}
+  .dica-dist{font-size:13px;color:var(--suave);margin-top:2px}
+  #hDica.frear .dica-dist{color:#fff;font-weight:800;letter-spacing:.08em}
+  .btn-som{position:absolute;top:92px;right:12px;pointer-events:auto;width:44px;height:44px;padding:0;border-radius:12px;font-size:20px;line-height:1;background:var(--painel);border:1px solid var(--borda);backdrop-filter:blur(6px)}
+  body.toque .btn-som{top:236px}
+  #mapa{position:absolute;right:12px;bottom:12px;width:200px;height:200px}
+  #luzes{position:absolute;top:130px;left:50%;transform:translateX(-50%);display:flex;gap:10px;padding:10px 14px}
+  #luzes i{width:30px;height:30px;border-radius:50%;background:#2a0b0b;border:2px solid #000;box-shadow:inset 0 0 6px #000}
+  #luzes i.on{background:radial-gradient(circle at 40% 35%,#ff8a8a,#ff1010 60%,#a00000);box-shadow:0 0 18px #ff2020}
+  #banner{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;letter-spacing:.02em;text-align:center;text-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+  #banner small{display:block;font-size:18px;font-weight:600;color:#dbe3ee}
+  #banner.on{opacity:1}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0}
+  #toque{position:absolute;inset:auto 0 0 0;height:42vh;display:none;pointer-events:auto}
+  #toque button{position:absolute;bottom:20px;width:84px;height:84px;border-radius:50%;border:2px solid var(--borda);background:rgba(10,15,30,.45);color:#fff;font-size:28px}
+  body.toque #toque{display:block}
+  body.toque #mapa{bottom:auto;top:96px;width:130px;height:130px}
+  .escudo-linha{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .escudo-linha .rotulo{font-size:9px}
+  .escudo{flex:1;height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;min-width:80px}
+  .escudo i{display:block;height:100%;width:100%;background:#22c55e;transition:width .25s,background .25s}
+  .escudo i.medio{background:#facc15} .escudo i.baixo{background:#ef4444}
+  .escudo-linha b{font-size:11px;min-width:32px;text-align:right}
+  .velo.bateu{animation:bateu .35s}
+  @keyframes bateu{0%,100%{border-color:var(--borda)}30%{border-color:#ef4444;box-shadow:0 0 18px rgba(239,68,68,.6)}}
+  #penal{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(120,10,10,.82);border:2px solid #ff4d4d;border-radius:16px;padding:14px 30px;animation:pulsa 1s infinite}
+  #penal b{display:block;font-size:30px;letter-spacing:.12em}
+  #penal span{display:block;font-size:44px;font-weight:900;font-variant-numeric:tabular-nums}
+  #penal small{color:#ffd2d2;font-size:13px}
+  @keyframes pulsa{50%{box-shadow:0 0 30px rgba(255,60,60,.7)}}
+
+  /* apresentação dos corredores: o palco 3D aparece por trás, só os controles recebem clique */
+  #corredores{position:fixed;inset:0;pointer-events:none}
+  #corredores .palco-topo{position:absolute;top:18px;left:0;right:0;text-align:center;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+  #corredores .palco-topo .sub{margin:6px 0 0}
+  #etiquetas{position:absolute;inset:0}
+  .etiqueta{position:absolute;left:0;top:0;pointer-events:auto;transform:translate(-50%,8px);padding:5px 10px;border-radius:8px;font-size:13px;background:rgba(10,15,30,.78);border:1px solid var(--borda);white-space:nowrap}
+  .etiqueta small{display:block;font-size:10px;font-weight:600;color:var(--suave);margin:0}
+  .etiqueta.ativo{border-color:#ffe7b0;background:rgba(60,48,20,.85)}
+  .etiqueta.meu{border-color:var(--aviso);box-shadow:0 0 14px rgba(250,204,21,.45)}
+  .etiqueta.meu small{color:var(--aviso)}
+  .palco-base{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));pointer-events:auto;padding:14px 18px}
+  .palco-base h2{margin:0;font-size:22px}
+  .palco-base h2 span{font-size:14px;color:var(--suave);font-weight:600;margin-left:6px}
+  .palco-base p{margin:4px 0 12px;color:#dbe3ee;font-size:14px;min-height:1.2em}
+  .palco-base .botoes.linha button{flex:1;min-width:150px}
+  #cAtual{display:block;margin-top:10px;font-size:12px;color:var(--suave)}
+  #cAtual b{color:var(--aviso)}
+  #cuspe{position:absolute;left:50%;top:42%;width:min(46vw,420px);aspect-ratio:1.1;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;
+    background:radial-gradient(ellipse 38% 34% at 50% 45%,rgba(226,240,205,.92),rgba(200,225,170,.75) 60%,transparent 72%),
+      radial-gradient(circle at 18% 30%,rgba(215,235,190,.85) 0 7%,transparent 8%),radial-gradient(circle at 82% 22%,rgba(215,235,190,.85) 0 6%,transparent 7%),
+      radial-gradient(circle at 76% 78%,rgba(215,235,190,.85) 0 8%,transparent 9%),radial-gradient(circle at 24% 80%,rgba(215,235,190,.8) 0 5%,transparent 6%),
+      radial-gradient(ellipse 6% 22% at 44% 82%,rgba(210,232,185,.85),transparent 90%);filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+  #cuspe::after{content:'PTUI!';position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);font-weight:900;font-size:clamp(20px,4vw,40px);color:#3d5a1e;letter-spacing:.04em}
+  #cuspe.on{animation:cuspe 2.2s ease-out forwards}
+  @keyframes cuspe{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}14%{transform:translate(-50%,-50%) scale(1)}70%{opacity:.95;transform:translate(-50%,-44%) scale(1,1.06)}100%{opacity:0;transform:translate(-50%,-30%) scale(.95,1.2)}}
+  @media (max-height:560px){.etiqueta small,#corredores .palco-topo .sub,#cFrase,#cAtual{display:none}#corredores .palco-topo{top:6px}#corredores .logo{font-size:26px}.palco-base{bottom:8px;padding:8px 12px}.palco-base h2{font-size:16px;margin-bottom:6px}.palco-base .botoes.linha button{padding:8px 10px;font-size:13px;min-width:110px}.etiqueta{padding:3px 7px;font-size:11px}}
+
+  /* telas */
+  .tela{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,rgba(7,11,22,.35),rgba(7,11,22,.85));overflow:auto}
+  .cartao{margin:auto;background:rgba(12,18,36,.88);border:1px solid var(--borda);border-radius:18px;padding:26px 30px;max-width:560px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .logo{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1;margin:0}
+  .logo em{font-style:normal;color:var(--acento)}
+  .sub{color:var(--suave);margin:6px 0 20px;font-size:14px}
+  .botoes{display:flex;flex-direction:column;gap:10px}
+  .botoes.linha{flex-direction:row;flex-wrap:wrap}
+  button{font:inherit;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;color:#fff;background:#243049;transition:transform .08s,background .15s}
+  button:hover{background:#2e3c5c}
+  button:active{transform:scale(.98)}
+  button.prim{background:var(--acento)}
+  button.prim:hover{background:#ff1a12}
+  button small{display:block;font-weight:500;font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+  .stats{display:flex;gap:10px;margin:18px 0 6px}
+  .stats div{flex:1;background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px}
+  .stats b{display:block;font-size:22px}
+  .ajuda{font-size:12px;color:var(--suave);margin-top:16px;line-height:1.6}
+  kbd{background:#1c2438;border:1px solid var(--borda);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:11px;color:#dbe3ee}
+  .hist{list-style:none;margin:8px 0 0;padding:0;font-size:12px;color:var(--suave)}
+  .hist li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .hist li b{color:var(--texto)}
+  .opcoes{display:flex;gap:8px;margin-top:14px}
+  .opcoes button{flex:1;font-size:13px;padding:9px}
+  .creditos{font-size:11px;color:#5d6880;margin-top:14px}
+  .creditos a{color:#7d8aa5}
+
+  .grade-cab{display:flex;justify-content:space-between;align-items:center;margin:-26px -30px 14px;padding:18px 30px 12px;gap:12px;position:sticky;top:-20px;z-index:2;background:rgba(12,18,36,.97);border-radius:18px 18px 0 0}
+  #livre .cartao{max-width:1100px}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .pista{background:rgba(255,255,255,.04);border:1px solid var(--borda);border-radius:12px;padding:10px;cursor:pointer;text-align:left;color:var(--texto);font-weight:400;display:flex;flex-direction:column;gap:4px}
+  .pista:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.3)}
+  .pista svg{width:100%;height:96px}
+  .pista svg path{fill:none;stroke:#e8edf5;stroke-width:3;stroke-linejoin:round}
+  .pista .linha1{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .pista .linha1 b{font-size:14px}
+  .pista small{color:var(--suave);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pista .melhor{font-size:11px;color:var(--aviso)}
+  .res-pontos{font-size:54px;font-weight:900;color:var(--aviso);line-height:1;margin:10px 0}
+  .res-det{color:var(--suave);font-size:14px;margin-bottom:16px}
+  .vidas{color:var(--acento);letter-spacing:2px}
+
+  /* luta no ringue */
+  #hudLuta{position:fixed;inset:0;pointer-events:none}
+  .luta-topo{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .lutador{flex:1;max-width:420px;padding:10px 14px}
+  .lutador.d{text-align:right}
+  .lutador .nome{font-size:15px;font-weight:800;display:flex;gap:8px;align-items:baseline}
+  .lutador.d .nome{justify-content:flex-end}
+  .lutador .nome small{color:var(--suave);font-weight:600;font-size:12px}
+  .tag{font-size:11px;font-weight:900;border-radius:5px;padding:2px 6px;color:#fff}
+  .tag.azul{background:#1e6bff}.tag.verm{background:#e10600}
+  .forca{height:18px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden;margin-top:6px;position:relative}
+  .forca i{position:absolute;top:0;bottom:0;left:0;width:100%;transition:width .15s}
+  .forca b{position:absolute;inset:0;font-size:12px;line-height:18px;text-align:center;text-shadow:0 1px 3px #000}
+  .lutador.d .forca i{left:auto;right:0}
+  .forca i.azul{background:linear-gradient(90deg,#1446b8,#3b82ff)}.forca i.verm{background:linear-gradient(270deg,#9e0400,#ff3b30)}
+  .forca i.rastro{background:rgba(255,255,255,.35);transition:width .8s .3s}
+  .energia{height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-top:5px}
+  .energia i{display:block;height:100%;width:0;background:#facc15}
+  .lutador.d .energia i{margin-left:auto}
+  .energia.cheia i{background:linear-gradient(90deg,#facc15,#fff3a0,#facc15);animation:brilho .6s infinite alternate}
+  @keyframes brilho{to{filter:brightness(1.5)}}
+  .poder-txt{font-size:10px;letter-spacing:.12em;color:var(--suave);font-weight:800;margin-top:3px;text-transform:uppercase}
+  .poder-txt.cheia{color:var(--aviso)}
+  .relogio{text-align:center;min-width:120px;padding:8px 14px}
+  .relogio .grande{font-size:40px}
+  .relogio.alerta .grande{color:#ff5a5a}
+  .bolas{display:flex;justify-content:center;gap:5px;margin-top:4px}
+  .bolas i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25)}
+  .bolas i.azul{background:#1e6bff}.bolas i.verm{background:#e10600}
+  #bannerLuta{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);font-size:64px;font-weight:900;letter-spacing:.02em;text-align:center;text-shadow:0 4px 30px rgba(0,0,0,.7);opacity:0;transition:opacity .25s;white-space:nowrap}
+  #bannerLuta small{display:block;font-size:20px;font-weight:700;color:#dbe3ee}
+  #bannerLuta.on{opacity:1}
+  .luta-ajuda{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:12px;color:#dbe3ee;text-shadow:0 1px 4px #000;white-space:nowrap}
+  .luta-ajuda b{color:#7fb0ff}.luta-ajuda b.v{color:#ff8a80}
+  #lutaEscolha .cartao,#lutaArena .cartao{max-width:1100px}
+  .bichos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .bicho{position:relative;background:rgba(255,255,255,.04);border:2px solid var(--borda);border-radius:12px;padding:12px;text-align:left;color:var(--texto);font-weight:400;display:flex;flex-direction:column;gap:3px;min-height:120px}
+  .bicho:hover{background:rgba(255,255,255,.09)}
+  .bicho b{font-size:16px}
+  .bicho .esp{font-size:12px;color:var(--suave)}
+  .bicho .pod{font-size:13px;color:var(--aviso);font-weight:700;margin-top:4px}
+  .bicho .pdesc{font-size:12px;color:#c7d0dd}
+  .bicho.c1{border-color:#1e6bff;box-shadow:0 0 0 1px #1e6bff inset}
+  .bicho.c2{border-color:#e10600;box-shadow:0 0 0 1px #e10600 inset}
+  .bicho.c1.c2{border-color:#b04cff}
+  .marcas{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+  .marcas .tag{opacity:.55}.marcas .tag.ok{opacity:1;outline:2px solid #fff}
+  .escolha-status{display:flex;gap:10px;margin:12px 0}
+  .escolha-status .jog{flex:1;text-align:left;background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:400;border:2px solid transparent;border-left:5px solid #1e6bff}
+  .escolha-status .jog.v{border-left-color:#e10600}
+  .escolha-status .jog.ativo{border-color:#ffe7b0;background:rgba(60,48,20,.6)}
+  .escolha-status .jog.ativo::after{content:'✎ escolhendo agora — clique num bicho';display:block;margin-top:4px;font-size:11px;font-weight:800;color:var(--aviso);letter-spacing:.04em}
+  .escolha-status b{font-size:15px}
+  .escolha-status small{display:block;color:var(--suave);margin-top:2px}
+  .bicho.cursor{outline:2px dashed #ffe7b0;outline-offset:2px}
+  .bicho .arr{font-size:12px;color:#9fd8ff}
+  .btn-ajuda{position:absolute;top:96px;left:50%;transform:translateX(-50%);pointer-events:auto;padding:6px 14px;font-size:13px;border-radius:9px;background:var(--painel);border:1px solid var(--borda)}
+  #ajudaLuta{position:fixed;inset:0;background:rgba(4,7,15,.8);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:50}
+  #ajudaLuta .cartao{max-width:980px}
+  .ajuda-grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ajuda-grade section{background:rgba(255,255,255,.04);border-radius:12px;padding:12px 14px}
+  .ajuda-grade h3{margin:0 0 8px;font-size:15px}
+  .ajuda-grade table{width:100%;border-collapse:collapse;font-size:13px}
+  .ajuda-grade td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  .ajuda-grade td:first-child{color:var(--suave);white-space:nowrap}
+  .ajuda-grade kbd{font-size:12px;padding:1px 6px}
+  .ajuda-grade .larga{grid-column:1/-1}
+  @media (max-width:760px){.ajuda-grade{grid-template-columns:1fr}}
+  .treino{position:absolute;left:12px;top:150px;width:300px;pointer-events:auto;font-size:13px}
+  .t-golpe{margin-top:4px}
+  .t-golpe span{font-size:30px;font-weight:900;color:var(--aviso);font-variant-numeric:tabular-nums}
+  .t-golpe small{display:block;color:var(--suave);font-size:12px}
+  .t-stats{display:flex;gap:12px;margin-top:4px;color:var(--suave);font-size:12px}
+  .t-stats b{color:var(--texto)}
+  .t-opcoes{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .t-opcoes button{padding:5px 8px;font-size:12px;font-weight:600;border-radius:7px}
+  .t-opcoes button.ativo{background:#1e6bff}
+  .t-opcoes kbd{font-size:10px;padding:0 4px}
+  .t-poder{margin-top:8px;font-size:12px;color:#c7d0dd;line-height:1.4}
+  .t-poder b{color:var(--aviso)}
+  @media (max-width:760px){.treino{top:auto;bottom:10px;width:auto;right:12px}}
+  @media (max-width:760px){.bichos{grid-template-columns:repeat(2,1fr)}.luta-ajuda{display:none}#bannerLuta{font-size:40px}}
+</style>
+</head>
+<body>
+<canvas id="cena"></canvas>
+
+<div id="hud" hidden>
+  <div class="topo">
+    <div class="caixa gp"><span class="bandeira" id="hBandeira"></span><div><b id="hGp"></b><small id="hCircuito"></small></div></div>
+    <div class="centro">
+    <div class="velo caixa">
+      <div class="marcha num" id="hMarcha">N</div>
+      <div>
+        <div class="grande num" id="hVel">0</div><div class="rotulo">km/h <span id="hVacuo" class="vacuo" hidden>· vácuo</span></div>
+        <div class="rpm"><i id="hRpm"></i></div>
+        <div class="escudo-linha"><span class="rotulo">Escudo</span><div class="escudo"><i id="hEscudo"></i></div><b class="num" id="hEscudoTxt">100%</b></div>
+      </div>
+    </div>
+    <div class="caixa central" id="hCotaCx"><div class="rotulo">Ultrapassagens</div><div class="grande num"><span id="hPassados">0</span><span style="color:var(--suave);font-size:22px"> / <span id="hQuota">0</span></span></div><div class="barra"><i id="hBarra"></i></div></div>
+    <div class="caixa central" id="hDica" hidden><div class="rotulo" id="hDicaRot">Próxima curva</div><div class="grande num"><span id="hDicaSeta"></span><span id="hDicaVel">-</span><span style="font-size:15px;color:var(--suave)"> km/h</span></div><div class="dica-dist num" id="hDicaDist"></div></div>
+    </div>
+    <div class="caixa tempo" id="hTempoCx"><div class="rotulo" id="hTempoRot">Tempo</div><div class="grande num" id="hTempo">90</div></div>
+  </div>
+  <div class="caixa info num">
+    <div id="hPontosL"><span>Pontos</span> <b id="hPontos">0</b></div>
+    <div><span>Volta</span> <b id="hVolta">-</b></div>
+    <div><span>Melhor volta</span> <b id="hMelhor">-</b></div>
+    <div id="hRecordeL"><span>Recorde da pista</span> <b id="hRecorde">-</b></div>
+    <div id="hVidasL"><span>Tentativas</span> <b class="vidas" id="hVidas"></b></div>
+  </div>
+  <div class="caixa" id="luzes"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="penal" hidden><b>PENALIDADE</b><span id="penalTxt"></span><small>escudo zerado</small></div>
+  <button class="btn-som" id="bSomHud" title="Som (M)">🔊</button>
+  <canvas id="mapa" width="400" height="400"></canvas>
+  <div id="banner"></div>
+  <div id="flash"></div>
+  <div id="toque">
+    <button data-k="esq" style="left:20px">◀</button>
+    <button data-k="dir" style="left:118px">▶</button>
+    <button data-k="baixo" style="right:118px">■</button>
+    <button data-k="cima" style="right:20px">▲</button>
+  </div>
+</div>
+
+
+<div id="hudLuta" hidden>
+  <div class="luta-topo">
+    <div class="caixa lutador">
+      <div class="nome"><span class="tag azul" id="lTag0">J1</span><span id="lNome0"></span><small id="lEsp0"></small></div>
+      <div class="forca"><i class="rastro" id="lRastro0"></i><i class="azul" id="lForca0"></i><b class="num" id="lForcaTxt0">100%</b></div>
+      <div class="energia" id="lEnergiaCx0"><i id="lEnergia0"></i></div>
+      <div class="poder-txt" id="lPoder0"></div>
+    </div>
+    <div class="caixa relogio" id="lRelogioCx"><div class="rotulo" id="lRound">Round 1</div><div class="grande num" id="lTempo">2:00</div><div class="bolas" id="lBolas"></div></div>
+    <div class="caixa lutador d">
+      <div class="nome"><small id="lEsp1"></small><span id="lNome1"></span><span class="tag verm" id="lTag1">J2</span></div>
+      <div class="forca"><i class="rastro" id="lRastro1"></i><i class="verm" id="lForca1"></i><b class="num" id="lForcaTxt1">100%</b></div>
+      <div class="energia" id="lEnergiaCx1"><i id="lEnergia1"></i></div>
+      <div class="poder-txt" id="lPoder1"></div>
+    </div>
+  </div>
+  <div id="bannerLuta"></div>
+  <button class="btn-ajuda" id="bAjudaHud" title="Ajuda (H)">❓ Ajuda (H)</button>
+  <div class="caixa treino" id="lTreino" hidden>
+    <div class="rotulo" id="tTitulo">Treino</div>
+    <div class="t-golpe"><span id="tUltimo">-</span><small id="tFonte">dê um golpe no boneco</small></div>
+    <div class="t-stats num"><span>Sequência <b id="tSeq">0%</b></span><span>Maior <b id="tMaior">0%</b></span><span>Total <b id="tTotal">0%</b></span></div>
+    <div id="tJ2" hidden>
+      <div class="rotulo" style="margin-top:8px;color:#ff8a80">J2 (vermelho)</div>
+      <div class="t-golpe"><span id="tUltimo2">-</span><small id="tFonte2">dê um golpe no J1</small></div>
+      <div class="t-stats num"><span>Sequência <b id="tSeq2">0%</b></span><span>Maior <b id="tMaior2">0%</b></span><span>Total <b id="tTotal2">0%</b></span></div>
+    </div>
+    <div id="tBonecoCx"><div class="rotulo" style="margin-top:8px">Boneco</div>
+    <div class="t-opcoes" id="tBoneco">
+      <button data-b="parado"><kbd>1</kbd> parado</button><button data-b="defende"><kbd>2</kbd> defende</button><button data-b="pula"><kbd>3</kbd> pula</button><button data-b="luta"><kbd>4</kbd> luta</button>
+    </div></div>
+    <div class="t-opcoes"><button id="tPoder"><kbd>E</kbd> poder sempre cheio: sim</button><button id="tCentro"><kbd>R</kbd> recomeçar</button></div>
+    <div class="t-poder" id="tPoderDesc"></div>
+  </div>
+  <div class="luta-ajuda" id="lAjuda"></div>
+</div>
+
+<div id="corredores" hidden>
+  <div class="palco-topo"><h1 class="logo">ENDURO <em>GP</em></h1><p class="sub">Conheça os corredores · clique em um para ele se apresentar</p></div>
+  <div id="etiquetas"></div>
+  <div id="cuspe"></div>
+  <div class="palco-base caixa">
+    <h2 id="cNome">Escolha seu corredor<span id="cEspecie"></span></h2>
+    <p id="cFrase">Clique em um bicho para ele se apresentar. Quem você escolher sai do carro em toda penalidade; no aleatório, cada penalidade traz um diferente.</p>
+    <div class="botoes linha">
+      <button class="prim" id="bEscolher" hidden>Escolher</button>
+      <button id="bAleatorio">🎲 Aleatório</button>
+      <button id="bPalcoSair">Ir para o menu</button>
+    </div>
+    <small id="cAtual"></small>
+  </div>
+</div>
+
+<div id="menu" class="tela" hidden>
+  <div class="cartao">
+    <h1 class="logo">ENDURO <em>GP</em></h1>
+    <p class="sub">Temporada 2026 · 24 circuitos reais · ultrapasse a cota antes do tempo acabar</p>
+    <div class="botoes">
+      <button class="prim" id="bContinuar" hidden>Continuar<small id="bContinuarDet"></small></button>
+      <button id="bCampeonato">Novo campeonato<small>As 24 etapas em ordem · 3 tentativas</small></button>
+      <button id="bLivre">Corrida livre<small>Escolha qualquer circuito</small></button>
+      <button id="bSolo">Corrida solo<small>Sozinho na pista, sem tempo nem tráfego: aprenda o traçado</small></button>
+      <button id="bLuta">🥊 Luta no ringue<small>Os corredores viram bichos e lutam · contra o computador ou 2 jogadores</small></button>
+    </div>
+    <div class="stats num">
+      <div><span class="rotulo">Recorde</span><b id="mRecorde">0</b></div>
+      <div><span class="rotulo">Melhor etapa</span><b id="mEtapa">-</b></div>
+      <div><span class="rotulo">Corridas</span><b id="mCorridas">0</b></div>
+    </div>
+    <ul class="hist num" id="mHist"></ul>
+    <div class="opcoes">
+      <button id="bCorredores">Corredor: aleatório</button>
+      <button id="bCamera">Câmera: atrás</button>
+      <button id="bSom">Som: ligado</button>
+    </div>
+    <p class="ajuda"><kbd>↑</kbd>/<kbd>W</kbd> acelera · <kbd>↓</kbd>/<kbd>S</kbd> freia · <kbd>←</kbd><kbd>→</kbd> esterça · <kbd>C</kbd> câmera · <kbd>M</kbd> som (ou 🔊 na tela) · <kbd>P</kbd>/<kbd>Esc</kbd> pausa. Controle de videogame também funciona.
+      Cada carro ultrapassado vale 10 pontos (se ele te passar de volta, perde); etapa completa, +50. Chuva tira aderência e cria poças; à noite a pista é iluminada pelos refletores.
+      O progresso é salvo sozinho neste navegador.</p>
+    <p class="creditos">Traçados: <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener">bacinger/f1-circuits</a> (MIT). Jogo não oficial, sem vínculo com a Fórmula 1.</p>
+  </div>
+</div>
+
+<div id="livre" class="tela" hidden>
+  <div class="cartao">
+    <div class="grade-cab"><h2 style="margin:0" id="gradeTitulo">Corrida livre</h2><button id="bLivreVoltar">Voltar</button></div>
+    <div class="grade" id="grade"></div>
+  </div>
+</div>
+
+<div id="pausa" class="tela" hidden>
+  <div class="cartao" style="max-width:380px">
+    <h2 style="margin:0 0 4px">Pausado</h2>
+    <p class="sub" id="pDet"></p>
+    <div class="botoes">
+      <button class="prim" id="bRetomar">Continuar</button>
+      <button id="bReiniciar">Reiniciar etapa</button>
+      <button id="bSair">Sair para o menu<small>A corrida fica salva</small></button>
+      <button id="bCorredoresPausa">Corredores<small id="bCorredoresPausaDet"></small></button>
+      <button id="bSomPausa">Som: ligado</button>
+    </div>
+  </div>
+</div>
+
+<div id="resultado" class="tela" hidden>
+  <div class="cartao" style="max-width:440px;text-align:center">
+    <div style="font-size:44px" id="rIcone"></div>
+    <h2 style="margin:4px 0" id="rTitulo"></h2>
+    <div class="res-pontos num" id="rPontos"></div>
+    <div class="res-det" id="rDet"></div>
+    <div class="botoes" id="rBotoes"></div>
+  </div>
+</div>
+
+<div id="lutaModo" class="tela" hidden>
+  <div class="cartao">
+    <h1 class="logo">LUTA NO <em>RINGUE</em></h1>
+    <p class="sub">3 rounds de 2 minutos · vence quem ganhar 2 · quem zerar a força do outro leva o round</p>
+    <div class="botoes">
+      <button class="prim" id="bLutaCpu">Contra o computador<small>Você escolhe seu bicho; o do computador é sorteado</small></button>
+      <button id="bLutaTreino">🎯 Treino<small>Sem tempo e sem rounds: treine os golpes num boneco · a força volta sozinha</small></button>
+      <button id="bLutaTreino2">🎯 Treino a 2 jogadores<small>Os dois treinam um contra o outro, sem tempo e sem rounds · a força volta sozinha</small></button>
+      <button id="bLuta2">2 jogadores<small>No mesmo teclado · J1 azul, J2 vermelho (podem escolher o mesmo bicho)</small></button>
+      <button id="bLutaVoltar">Voltar</button>
+      <button id="bAjudaModo">❓ Ajuda: teclas, golpes e poderes</button>
+    </div>
+    <p class="ajuda">
+      <b style="color:#7fb0ff">J1 (azul)</b>: <kbd>←</kbd><kbd>→</kbd> anda · <kbd>↑</kbd> pula · <kbd>↓</kbd> defende · <kbd>.</kbd> (ou <kbd>Ctrl</kbd> direito) soca · <kbd>;</kbd> (ou <kbd>Shift</kbd> direito) chuta · <kbd>Enter</kbd> poder<br>
+      <b style="color:#ff8a80">J2 (vermelho)</b>: <kbd>A</kbd><kbd>D</kbd> anda · <kbd>W</kbd> pula · <kbd>X</kbd> defende · <kbd>S</kbd> soca · <kbd>Z</kbd> chuta · <kbd>Espaço</kbd> poder<br>
+      <b>Chutes</b>: em pé alcança mais longe que o soco · no ar é a <b>voadora</b> (a defesa só segura parte) · com ↓ (ou X) é a <b>rasteira</b>, que passa pela defesa e derruba, mas dá para pular por cima.<br>
+      Contra o computador, o J1 também pode usar <kbd>Espaço</kbd> para o poder. O poder só sai com a barra amarela cheia (enche em 6 s e mais rápido quando você apanha):
+      o corredor vira bicho, dá o golpe especial e volta. Defender tira só um terço do dano do poder e todo o dano do soco. <kbd>Esc</kbd> pausa.</p>
+    <p class="ajuda" id="lStats"></p>
+  </div>
+</div>
+
+<div id="lutaEscolha" class="tela" hidden>
+  <div class="cartao">
+    <div class="grade-cab"><h2 style="margin:0" id="eTitulo">Escolha os lutadores</h2><span><button id="bAjudaEscolha">❓ Ajuda</button> <button id="bEscolhaVoltar">Voltar</button></span></div>
+    <div class="bichos" id="eBichos"></div>
+    <p class="sub" style="margin:0 0 10px">Clique no jogador e depois no bicho · pode trocar quantas vezes quiser</p>
+    <div class="escolha-status">
+      <button class="jog" id="eJog0"><span class="tag azul" id="eJ1Tag">J1</span> <b id="eJ1"></b><small id="eJ1Dica"></small></button>
+      <button class="jog v" id="eJog1"><span class="tag verm" id="eJ2Tag">J2</span> <b id="eJ2"></b><small id="eJ2Dica"></small></button>
+    </div>
+    <div class="botoes linha">
+      <button id="bEscolhaSorte">🎲 Sortear os dois</button>
+      <button class="prim" id="bEscolhaOk" disabled>Escolher o país do ringue</button>
+    </div>
+  </div>
+</div>
+
+<div id="lutaArena" class="tela" hidden>
+  <div class="cartao">
+    <div class="grade-cab"><h2 style="margin:0">Onde é a luta? · o ringue é montado na reta do circuito</h2><span><button id="bArenaSorte" class="prim">🎲 Sortear</button> <button id="bArenaVoltar">Voltar</button></span></div>
+    <div class="grade" id="aGrade"></div>
+  </div>
+</div>
+
+<div id="lutaPausa" class="tela" hidden>
+  <div class="cartao" style="max-width:380px">
+    <h2 style="margin:0 0 4px">Luta pausada</h2>
+    <p class="sub" id="lpDet"></p>
+    <div class="botoes">
+      <button class="prim" id="bLutaRetomar">Continuar</button>
+      <button id="bLutaReiniciar">Recomeçar a luta</button>
+      <button id="bLutaSair">Sair para o menu</button>
+      <button id="bAjudaPausa">❓ Ajuda: teclas, golpes e poderes</button>
+      <button id="bSomPausaLuta">Som: ligado</button>
+    </div>
+  </div>
+</div>
+
+<div id="lutaFim" class="tela" hidden>
+  <div class="cartao" style="max-width:460px;text-align:center">
+    <div style="font-size:44px" id="lfIcone">🏆</div>
+    <h2 style="margin:4px 0" id="lfTitulo"></h2>
+    <div class="res-pontos num" id="lfPlacar"></div>
+    <div class="res-det" id="lfDet"></div>
+    <div class="botoes">
+      <button class="prim" id="bLutaRevanche">Revanche</button>
+      <button id="bLutaTrocar">Trocar os bichos</button>
+      <button id="bLutaPais">Outro país</button>
+      <button id="bLutaMenu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<div id="ajudaLuta" hidden>
+  <div class="cartao">
+    <div class="grade-cab"><h2 style="margin:0">❓ Como jogar a luta no ringue</h2><button class="prim" id="bAjudaFechar">Fechar (Esc)</button></div>
+    <div class="ajuda-grade" id="ajudaConteudo"></div>
+  </div>
+</div>
+<script src="jogo.js"></script>
+</body>
+</html>
