@@ -349,6 +349,71 @@ try {
   await esperarAte(`__enduro.tela === 'pausa'`, 3000);
   await clicar('#bSair');
 
+  console.log('celular (tela de toque, deitado)');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true });
+  await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const centro = sel => avaliar(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  const toque = (type, pts) => cdp('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  await navegar(PAGINA + '&celular=1&tela=luta');
+  ok(await avaliar(`document.body.classList.contains('celular') && document.body.classList.contains('toque')`), 'no celular liga os controles de toque');
+  ok(await avaliar(`['bLuta2', 'bLutaTreino2'].every(id => !document.getElementById(id).offsetParent) && !!document.getElementById('bLutaCpu').offsetParent`), 'no celular não aparece a luta de 2 jogadores');
+  // corrida: pedais e volante de arrastar
+  await navegar(PAGINA + '&celular=1&pista=br-1940&t=10');
+  ok(await esperarAte(`__enduro.tela === 'jogo'`, 15000) && await avaliar(`!!document.getElementById('tPedais').offsetParent && !!document.getElementById('bPausaHud').offsetParent`), 'corrida no celular mostra pedais e botão de pausa');
+  const freio = await centro('#tPedais .freio'), gas = await centro('#tPedais .gas');
+  const v0 = await avaliar('__enduro.j.vel');
+  await toque('touchStart', [freio]);
+  ok(await esperarAte(`__enduro.j.vel < ${v0} - 8`, 30000), `segurar FREIO freia (${v0.toFixed(0)} → ${(await avaliar('__enduro.j.vel')).toFixed(0)} m/s)`);
+  await toque('touchMove', [gas]);                           // escorrega o dedo do freio para o acelerador
+  const v1 = await avaliar('__enduro.j.vel');
+  ok(await esperarAte(`__enduro.j.vel > ${v1} + 5`, 30000), 'escorregar o dedo para ACELERA acelera');
+  const vol = await centro('#tVolanteBola');
+  await toque('touchStart', [gas, [vol[0] + 100, vol[1] - 60]]);
+  await toque('touchMove', [gas, [vol[0] + 30, vol[1] - 60]]);
+  ok(await esperarAte(`__enduro.toque.volante > 0.9`, 3000), 'arrastar para a esquerda vira o volante para a esquerda');
+  await toque('touchMove', [gas, [vol[0] + 135, vol[1] - 60]]);
+  ok(await esperarAte(`__enduro.toque.volante < -0.4 && __enduro.toque.volante > -0.6`, 3000), `arrastar um pouco para a direita vira só um pouco (${(await avaliar('__enduro.toque.volante'))?.toFixed(2)})`);
+  await toque('touchEnd', []);
+  ok(await esperarAte(`__enduro.toque.volante === null`, 3000), 'soltar o dedo centraliza o volante');
+  await avaliar('history.back()');
+  ok(await esperarAte(`__enduro.tela === 'pausa'`, 5000), 'o voltar do celular pausa a corrida');
+  await clicar('#bRetomar');
+  const pausa = await centro('#bPausaHud');
+  await toque('touchStart', [pausa]); await toque('touchEnd', []);
+  ok(await esperarAte(`__enduro.tela === 'pausa'`, 5000), 'o botão ⏸ pausa a corrida');
+  await clicar('#bSair');
+  // luta: direcional e botões
+  await navegar(PAGINA + '&celular=1&luta=urso-gato&treino=1&arena=br-1940');
+  ok(await esperarAte(`__enduro.tela === 'luta' && __enduro.luta.fase === 'luta'`, 20000), 'treino no celular começa');
+  ok(await avaliar(`['tDir', 'tgPoder', 'bPausaLutaHud'].every(id => !!document.getElementById(id).offsetParent)`), 'luta no celular mostra direcional, golpes e pausa');
+  const dir = await centro('#tDirBase'), xIni = await avaliar('__enduro.luta.lut[0].x');
+  await toque('touchStart', [dir]); await toque('touchMove', [[dir[0] + 45, dir[1]]]);
+  ok(await esperarAte(`__enduro.luta.lut[0].x > ${xIni} + 0.5`, 20000), 'arrastar o direcional para ▶ anda');
+  await toque('touchEnd', []);
+  await toque('touchStart', [dir]); await toque('touchMove', [[dir[0], dir[1] - 45]]);
+  ok(await esperarAte(`__enduro.luta.lut[0].y > 0.2`, 20000), 'direcional para ▲ pula');
+  await toque('touchEnd', []);
+  // o soco dura menos que um quadro deste Chrome lento: anota a cada passo da luta o que o J1 fez
+  await avaliar(`(() => { const L = __enduro.luta; window.__vistos = new Set(); const p = L.lut[0]; let e = p.estado;
+    Object.defineProperty(p, 'estado', { get: () => e, set: v => { e = v; __vistos.add(v); }, configurable: true }); return true; })()`);
+  for (const [sel, estado] of [['.g-soco', 'golpe'], ['.g-chute', 'chute'], ['#tgPoder', 'poder']]) {
+    await esperarAte(`__enduro.luta.lut[0].estado === 'livre' && __enduro.luta.lut[0].y === 0`, 20000);
+    await espera(800);                                                  // passa a janela das sequências (▶ ▲ de antes)
+    await avaliar('__vistos.clear()');
+    const p = await centro(sel);
+    await toque('touchStart', [p]); await toque('touchEnd', []);       // toque rápido: não pode se perder
+    ok(await esperarAte(`__vistos.has('${estado}')`, 20000), `tocar em ${sel} dá ${estado}` + ` (${await avaliar('[...__vistos].join(",")')})`);
+  }
+  const pl = await centro('#bPausaLutaHud');
+  await toque('touchStart', [pl]); await toque('touchEnd', []);
+  ok(await esperarAte(`__enduro.tela === 'lutaPausa'`, 5000), 'o botão ⏸ pausa a luta');
+  await avaliar('history.back()');
+  ok(await esperarAte(`__enduro.tela === 'luta'`, 5000), 'o voltar do celular continua a luta pausada');
+  await cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await cdp('Emulation.clearDeviceMetricsOverride');
+  ok(erros.length === 0, `celular sem erros de JavaScript${erros.length ? ': ' + erros.slice(0, 2).join(' | ') : ''}`);
+  await navegar(PAGINA + '&tela=menu');
+
   console.log('desempenho (SwiftShader, sem placa de vídeo: só referência)');
   const fps = await avaliar(`new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; performance.now() - t0 < 3000 ? requestAnimationFrame(f) : r(n / 3); })(); })`);
   console.log(`  menu com demonstração 3D: ${fps.toFixed(0)} quadros/s`);

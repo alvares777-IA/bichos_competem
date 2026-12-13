@@ -57,6 +57,8 @@ function mostrar(nome) {
   for (const t of TELAS) $(t).hidden = t !== nome;
   $('hud').hidden = !(nome === 'jogo' || nome === 'pausa' || nome === 'resultado');
   $('hudLuta').hidden = !(nome === 'luta' || nome === 'lutaPausa' || nome === 'lutaFim');
+  document.body.classList.toggle('jogando', nome === 'jogo' || nome === 'luta');
+  if (nome === 'jogo' || nome === 'luta') telaCheia();
   if (nome === 'menu') atualizarMenu();
   for (const k in tecla) tecla[k] = false;
   for (const t of teclaLuta) for (const k in t) t[k] = false;
@@ -409,7 +411,7 @@ const escolha = { modo: 'cpu', ativo: 0, cursor: [0, 1], ok: [false, false], ids
 const lutaUi = { fimMostrado: false, banner: 0, cacheBolas: '', cache: {} };
 const nomeJog = i => (escolha.modo === 'treino' ? ['Você', 'Boneco'] : escolha.modo === 'cpu' ? ['Você', 'CPU'] : ['J1', 'J2'])[i];
 const doisJog = () => escolha.modo === '2j' || escolha.modo === 'treino2';   // cada um com as suas teclas
-const TECLA_PODER = i => (!doisJog() ? 'Enter/Espaço' : i ? 'Espaço' : 'Enter');
+const TECLA_PODER = i => (celular ? 'toque no ⚡' : !doisJog() ? 'Enter/Espaço' : i ? 'Espaço' : 'Enter');
 const umJogador = () => !doisJog();                            // contra o computador e treino: as teclas do J2 também são do J1
 const comBoneco = () => !!luta?.treino && luta.treino.boneco !== 'jogador';
 
@@ -575,6 +577,7 @@ function atualizarHudLuta(l) {
     const cheia = f.energia >= 100;
     $('lEnergiaCx' + i).classList.toggle('cheia', cheia);
     $('lPoder' + i).classList.toggle('cheia', cheia);
+    if (i === 0) $('tgPoder').classList.toggle('cheia', cheia);
     setL('lPoder' + i, f.estado === 'poder' ? '⚡ ' + c.poder.nome + '!' : cheia ? `⚡ ${c.poder.nome} pronto` + (l.cpu && i ? '' : ` · ${TECLA_PODER(i)}`) : c.poder.nome);
   }
   const t = Math.ceil(l.tempo);
@@ -625,7 +628,7 @@ const placar = l => `${apelido(0, l)} ${vitorias(l, 0)} × ${vitorias(l, 1)} ${a
 function eventoLuta(ev) {
   const l = luta;
   if (ev === 'round') {
-    if (l.treino) bannerLuta(l.treino.boneco === 'jogador' ? 'TREINO A 2' : 'TREINO', 'sem tempo · a força volta sozinha' + (l.treino.boneco === 'jogador' ? ' · E: poder sempre cheio' : ' · 1–4 muda o boneco'), 2);
+    if (l.treino) bannerLuta(l.treino.boneco === 'jogador' ? 'TREINO A 2' : 'TREINO', 'sem tempo · a força volta sozinha' + (l.treino.boneco === 'jogador' ? ' · E: poder sempre cheio' : celular ? ' · o painel muda o boneco' : ' · 1–4 muda o boneco'), 2);
     else if (l.morteSubita) bannerLuta('MORTE SÚBITA', '30 segundos · quem tiver mais força leva', 1.8);
     else {
       const fem = corredorPorId(l.apresentadora)?.fem;
@@ -664,7 +667,23 @@ const K = t => t.split(' ').map(x => `<kbd>${x}</kbd>`).join(' ');
 function montarAjuda() {
   const linhas = rs => '<table>' + rs.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('') + '</table>';
   const bichos = CORREDORES.map(c => [`<b>${c.nome}</b> (${c.especie.toLowerCase()})`, `⚡ <b>${c.poder.nome}</b>: ${c.poder.desc}<br>↓ → + soco: ${c.arremesso.nome}`]);
-  $('ajudaConteudo').innerHTML = `
+  const naTela = `<section class="larga"><h3>Na tela do celular</h3>${linhas([
+      ['Andar', 'encoste o dedo na metade esquerda e arraste para ◀ ou ▶ (o direcional aparece embaixo do dedo)'],
+      ['Pular / defender', 'arraste para ▲ (pula) ou ▼ (defende)'],
+      ['Soco · chute · poder', '👊 · 🦶 · ⚡ à direita (o ⚡ acende quando a barra amarela enche)'],
+      ['Pausa / voltar', '⏸ no alto da tela, ou o botão voltar do celular']])}</section>`;
+  $('ajudaConteudo').innerHTML = celular ? naTela + `
+    <section><h3>Golpes</h3>${linhas([
+      ['Soco', 'tira 4% · a defesa segura tudo'], ['Chute', 'tira 6% e alcança mais longe que o soco'],
+      ['Voadora', 'pule e chute no ar · 7%, a defesa segura só parte'],
+      ['Rasteira', 'segure ▼ e chute · 5%, passa pela defesa e derruba; pulando dá para escapar'],
+      ['Defender', 'segura soco e chute, e reduz o poder a 1/3']])}</section>
+    <section><h3>Sequências (gastam a barra amarela)</h3>${linhas([
+      ['Arremesso', 'direcional ▼ e depois ▶ + 👊 · atira o objeto do bicho · 35% da barra'],
+      ['Investida', 'direcional ▶ ▶ (duas vezes) + 👊 · corre e soca · 25% da barra'],
+      ['Mortal', 'direcional ▼ e depois ▲ + 🦶 · cambalhota chutando para cima · 25% da barra']])}
+      <p class="ajuda" style="margin:8px 0 0">▶ é <b>para a frente</b>, na direção do adversário. Faça tudo em até meio segundo.</p></section>
+    <section class="larga"><h3>Os bichos</h3>${linhas(bichos)}</section>` : `
     <section><h3 style="color:#7fb0ff">Jogador 1 (azul) · lado direito do teclado</h3>${linhas([
       ['Andar', K('←') + ' ' + K('→')], ['Pular', K('↑')], ['Defender', K('↓')],
       ['Soco', K('.') + ' (ponto) ou ' + K('Ctrl') + ' direito ou ' + K('1') + ' do teclado numérico'],
@@ -691,7 +710,8 @@ function montarAjuda() {
       ['Jogadores', '1º controle usado = J1, 2º = J2']])}</section>
     <section><h3>Outras teclas</h3>${linhas([
       ['Pausa', K('Esc') + ' ou ' + K('P')], ['Ajuda', K('H')], ['Som', K('M')],
-      ['Treino', K('1') + ' boneco parado · ' + K('2') + ' defende · ' + K('3') + ' pula · ' + K('4') + ' luta · ' + K('E') + ' poder sempre cheio · ' + K('R') + ' recomeça']])}</section>`;
+      ['Treino', K('1') + ' boneco parado · ' + K('2') + ' defende · ' + K('3') + ' pula · ' + K('4') + ' luta · ' + K('E') + ' poder sempre cheio · ' + K('R') + ' recomeça']])}</section>` +
+    (document.body.classList.contains('toque') ? naTela : '');
 }
 function abrirAjuda() {
   if (tela === 'luta') pausarLuta();
@@ -742,12 +762,7 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (e.code === 'KeyH' && ['luta', 'lutaPausa', 'lutaModo', 'lutaEscolha', 'lutaArena'].includes(tela)) { abrirAjuda(); e.preventDefault(); return; }
-  if (e.code === 'Escape' || e.code === 'KeyP') {
-    if (tela === 'jogo') pausar(); else if (tela === 'pausa') retomar(); else if (tela === 'livre') mostrar('menu'); else if (tela === 'corredores') fecharCorredores();
-    else if (tela === 'luta') pausarLuta(); else if (tela === 'lutaPausa') retomarLuta();
-    else if (tela === 'lutaModo') mostrar('menu'); else if (tela === 'lutaEscolha') abrirLutaModo(); else if (tela === 'lutaArena') abrirEscolha(escolha.modo, true);
-    e.preventDefault(); return;
-  }
+  if (e.code === 'Escape' || e.code === 'KeyP') { voltar(); e.preventDefault(); return; }
   if (tela === 'luta') {
     const k = mapaLuta(e.code);
     if (k) { if (!e.repeat) { teclaLuta[k[0]][k[1]] = true; lutaVista[k[0]][k[1]] = false; delete lutaSoltar[k[0]][k[1]]; } e.preventDefault(); return; }
@@ -769,20 +784,119 @@ window.addEventListener('blur', () => { for (const k in tecla) tecla[k] = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pausar(); salvar(); pausarLuta(); } });
 window.addEventListener('pagehide', () => { if (tela === 'jogo' || tela === 'pausa') salvar(); });
 
-// toque
-if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('toque');
-for (const b of document.querySelectorAll('#toque button')) {
-  const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); tecla[k] = true; audio.garantir(); b.setPointerCapture(e.pointerId); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { tecla[k] = false; });
+// Esc/P, o botão ⏸ e o "voltar" do celular: pausa o jogo ou volta uma tela. Devolve false quando não há para onde voltar (menu).
+function voltar(doCelular = false) {
+  if (ajudaAberta()) fecharAjuda();
+  else if (tela === 'jogo') pausar(); else if (tela === 'pausa') retomar(); else if (tela === 'livre') mostrar('menu'); else if (tela === 'corredores') fecharCorredores();
+  else if (tela === 'luta') pausarLuta(); else if (tela === 'lutaPausa') retomarLuta();
+  else if (tela === 'lutaModo') mostrar('menu'); else if (tela === 'lutaEscolha') abrirLutaModo(); else if (tela === 'lutaArena') abrirEscolha(escolha.modo, true);
+  else if (doCelular && tela === 'resultado') irMenu(); else if (doCelular && tela === 'lutaFim') sairLuta();
+  else return false;
+  return true;
 }
+// "voltar" do celular/navegador: uma entrada no histórico (criada num toque ou tecla, senão o Chrome a ignora)
+// segura o voltar; ele faz o mesmo que o Esc. No menu, sem para onde voltar, sai da página normalmente.
+let temHistorico = false;
+function guardarHistorico() { if (!temHistorico && history.pushState) { history.pushState({ enduro: 1 }, ''); temHistorico = true; } }
+window.addEventListener('pointerdown', guardarHistorico, true);
+window.addEventListener('keydown', guardarHistorico, true);
+window.addEventListener('popstate', () => { temHistorico = false; if (!voltar(true)) history.back(); });
 
 const qs = new URLSearchParams(location.search);
 const pilotoAuto = qs.has('bot');
 
+// ── toque (celular) ──
+// "celular": só tela de toque, sem teclado nem mouse → some o modo 2 jogadores e os textos de teclas.
+// Os controles de toque aparecem no celular e em qualquer aparelho assim que alguém toca na tela.
+const celular = qs.has('celular') || (matchMedia('(any-pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+const ligarToque = () => document.body.classList.add('toque');
+if (celular) { document.body.classList.add('celular'); ligarToque(); }
+window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') ligarToque(); }, true);
+function telaCheia() {                                 // no celular o jogo ocupa a tela toda, deitado
+  const d = document.documentElement;
+  if (!celular || document.fullscreenElement || !d.requestFullscreen) return;
+  d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+}
+const SOLTOU = ['pointerup', 'pointercancel', 'lostpointercapture'];
+// corrida: arrastar o dedo para os lados na metade esquerda = volante analógico (onde o dedo encostou é o centro)
+const toque = { volante: null };
+{
+  const zona = $('tVolante'), bola = $('tVolanteBola'), trilho = zona.querySelector('.trilho');
+  let dedo = null, x0 = 0;
+  const mover = x => {
+    const v = Math.max(-1, Math.min(1, (x - x0) / 70));
+    toque.volante = -v;                                  // + = esquerda
+    bola.style.transform = `translateX(${(v * (trilho.clientWidth / 2 - 8)).toFixed(0)}px)`;
+  };
+  zona.addEventListener('pointerdown', e => {
+    e.preventDefault(); audio.garantir();
+    if (dedo != null) return;
+    dedo = e.pointerId; x0 = e.clientX; zona.setPointerCapture(dedo); zona.classList.add('ativo'); mover(x0);
+  });
+  zona.addEventListener('pointermove', e => { if (e.pointerId === dedo) mover(e.clientX); });
+  for (const ev of SOLTOU) zona.addEventListener(ev, e => {
+    if (e.pointerId !== dedo) return;
+    dedo = null; toque.volante = null; bola.style.transform = ''; zona.classList.remove('ativo');
+  });
+}
+// pedais: dá para escorregar o dedo do acelerador para o freio sem soltar
+{
+  const cx = $('tPedais'), dedos = new Map();
+  const qual = e => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#tPedais button')?.dataset.k || null;
+  const aplicar = () => {
+    const on = new Set(dedos.values());
+    for (const b of cx.children) { tecla[b.dataset.k] = on.has(b.dataset.k); b.classList.toggle('on', on.has(b.dataset.k)); }
+  };
+  cx.addEventListener('pointerdown', e => { e.preventDefault(); audio.garantir(); cx.setPointerCapture(e.pointerId); dedos.set(e.pointerId, qual(e)); aplicar(); });
+  cx.addEventListener('pointermove', e => { if (dedos.has(e.pointerId)) { dedos.set(e.pointerId, qual(e)); aplicar(); } });
+  for (const ev of SOLTOU) cx.addEventListener(ev, e => { if (dedos.delete(e.pointerId)) aplicar(); });
+}
+// luta: o toque comanda o J1 com a mesma trava das teclas (toque rápido não se perde)
+function apertarLuta(k, on) {
+  const t = teclaLuta[0];
+  if (on) { if (!t[k]) { t[k] = true; lutaVista[0][k] = false; delete lutaSoltar[0][k]; } }
+  else if (t[k]) { if (lutaVista[0][k]) t[k] = false; else lutaSoltar[0][k] = true; }
+}
+// direcional que aparece onde o dedo encosta (metade esquerda): ◀ ▶ anda, ▲ pula, ▼ defende; diagonais valem (↓→ das sequências)
+{
+  const zona = $('tDir'), base = $('tDirBase'), bola = $('tDirBola');
+  const setas = { cima: base.querySelector('.c'), baixo: base.querySelector('.b'), esq: base.querySelector('.e'), dir: base.querySelector('.d') };
+  let dedo = null, cx0 = 0, cy0 = 0;
+  const mover = (x, y) => {
+    let dx = x - cx0, dy = y - cy0;
+    const r = Math.hypot(dx, dy), max = 50;
+    if (r > max) { dx *= max / r; dy *= max / r; }
+    bola.style.transform = `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px)`;
+    const lim = 18, h = Math.abs(dx) > lim && Math.abs(dx) > Math.abs(dy) * 0.5, v = Math.abs(dy) > lim && Math.abs(dy) > Math.abs(dx) * 0.6;
+    const st = { esq: h && dx < 0, dir: h && dx > 0, cima: v && dy < 0, baixo: v && dy > 0 };
+    for (const k in st) { apertarLuta(k, st[k]); setas[k].classList.toggle('on', st[k]); }
+  };
+  const soltar = () => {
+    dedo = null; zona.classList.remove('ativo'); bola.style.transform = ''; base.style.left = base.style.bottom = '';
+    for (const k in setas) { apertarLuta(k, false); setas[k].classList.remove('on'); }
+  };
+  zona.addEventListener('pointerdown', e => {
+    e.preventDefault(); audio.garantir();
+    if (dedo != null) return;
+    dedo = e.pointerId; zona.setPointerCapture(dedo); zona.classList.add('ativo');
+    const r = zona.getBoundingClientRect(), meio = base.offsetWidth / 2;          // a base vem para baixo do dedo
+    cx0 = Math.max(r.left + meio, e.clientX); cy0 = Math.min(r.bottom - meio, e.clientY);
+    base.style.left = (cx0 - r.left - meio) + 'px'; base.style.bottom = (r.bottom - cy0 - meio) + 'px';
+    mover(e.clientX, e.clientY);
+  });
+  zona.addEventListener('pointermove', e => { if (e.pointerId === dedo) mover(e.clientX, e.clientY); });
+  for (const ev of SOLTOU) zona.addEventListener(ev, e => { if (e.pointerId === dedo) soltar(); });
+}
+for (const b of document.querySelectorAll('.t-golpes button')) {
+  const k = b.dataset.g;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); audio.garantir(); b.setPointerCapture(e.pointerId); b.classList.add('on'); apertarLuta(k, true); });
+  for (const ev of SOLTOU) b.addEventListener(ev, () => { if (b.classList.contains('on')) { b.classList.remove('on'); apertarLuta(k, false); } });
+}
+
 function controles() {
   if (pilotoAuto && j) return bot(j);
   const c = { ...tecla };
+  if (toque.volante != null) c.volante = toque.volante;
   const gp = controlesAtivos()[0];
   if (gp) {
     const eixo = gp.ax(0, 0.12), b = gp.bt;
@@ -871,7 +985,9 @@ $('bLutaRevanche').onclick = () => comecarLuta(escolha.arenaId);
 $('bLutaTrocar').onclick = () => { luta = null; audio.chuvaAmbiente(false); abrirEscolha(escolha.modo, true); };
 $('bLutaPais').onclick = () => { luta = null; audio.chuvaAmbiente(false); abrirArena(); };
 $('bLutaMenu').onclick = sairLuta;
-$('bSomHud').onclick = () => { alternarSom(); $('bSomHud').blur(); };   // sem foco: Espaço continua acelerando
+$('bSomHud').onclick = () => { alternarSom(); $('bSomHud').blur(); };
+$('bPausaHud').onclick = () => { $('bPausaHud').blur(); pausar(); };
+$('bPausaLutaHud').onclick = () => { $('bPausaLutaHud').blur(); pausarLuta(); };   // sem foco: Espaço continua acelerando
 
 // ── demonstração atrás do menu ──
 function novaDemo() {
@@ -981,5 +1097,5 @@ else {
   }
 }
 // ?debug expõe o estado para o teste de navegador (teste-navegador.mjs)
-if (qs.has('debug')) window.__enduro = { get j() { return j; }, get luta() { return luta; }, get teclasLuta() { return teclaLuta; }, get tela() { return tela; }, get L() { return j && pistaDo(j).L; }, get bicho() { return render.bichoAtual(); }, tocar: nome => audio.tocar(nome), dados };
+if (qs.has('debug')) window.__enduro = { get j() { return j; }, toque, get luta() { return luta; }, get teclasLuta() { return teclaLuta; }, get tela() { return tela; }, get L() { return j && pistaDo(j).L; }, get bicho() { return render.bichoAtual(); }, tocar: nome => audio.tocar(nome), dados };
 requestAnimationFrame(quadro);

@@ -33,7 +33,12 @@ cauda dos bípedes (`src/render3d.js`).
 
 - **↑ / W / Espaço** acelera · **↓ / S** freia · **← →** esterça
 - **C** troca a câmera (atrás / cockpit) · **M** ou o botão 🔊 liga/desliga o som (também no menu e na pausa) · **P / Esc** pausa
-- Controle de videogame (gatilhos + analógico) e botões na tela em celular/tablet
+- Controle de videogame (gatilhos + analógico)
+- **Celular** (melhor deitado; ao começar, o jogo ocupa a tela toda):
+  - **Corrida:** arraste o dedo para os lados na metade esquerda da tela para virar. O volante é analógico e o centro é onde o dedo encostou. Segure **ACELERA** e **FREIO** à direita; dá para escorregar o dedo de um para o outro.
+  - **Luta:** o direcional aparece embaixo do dedo, na metade esquerda: ◀ ▶ anda, ▲ pula, ▼ defende, e as diagonais valem para as sequências. À direita ficam 👊 soco, 🦶 chute e ⚡ poder.
+  - **⏸** pausa os dois jogos, e o botão **voltar** do celular faz o mesmo que o Esc.
+  - No celular não aparece a luta de 2 jogadores.
 
 **Regras:** cada carro ultrapassado vale 10 pontos (se ele te passar de volta, você
 perde o ponto e a ultrapassagem); bater a cota da etapa dá +50. Você larga no fundo do grid.

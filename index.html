@@ -42,8 +42,9 @@
   #hDicaSeta{display:inline-block;min-width:30px}
   .dica-dist{font-size:13px;color:var(--suave);margin-top:2px}
   #hDica.frear .dica-dist{color:#fff;font-weight:800;letter-spacing:.08em}
-  .btn-som{position:absolute;top:92px;right:12px;pointer-events:auto;width:44px;height:44px;padding:0;border-radius:12px;font-size:20px;line-height:1;background:var(--painel);border:1px solid var(--borda);backdrop-filter:blur(6px)}
-  body.toque .btn-som{top:236px}
+  .btns-hud{position:absolute;top:92px;right:12px;display:flex;gap:8px;pointer-events:auto}
+  .btn-som{width:44px;height:44px;padding:0;border-radius:12px;font-size:20px;line-height:1;background:var(--painel);border:1px solid var(--borda);backdrop-filter:blur(6px)}
+  body.toque .btns-hud{top:236px}
   #mapa{position:absolute;right:12px;bottom:12px;width:200px;height:200px}
   #luzes{position:absolute;top:130px;left:50%;transform:translateX(-50%);display:flex;gap:10px;padding:10px 14px}
   #luzes i{width:30px;height:30px;border-radius:50%;background:#2a0b0b;border:2px solid #000;box-shadow:inset 0 0 6px #000}
@@ -52,10 +53,41 @@
   #banner small{display:block;font-size:18px;font-weight:600;color:#dbe3ee}
   #banner.on{opacity:1}
   #flash{position:absolute;inset:0;background:#fff;opacity:0}
-  #toque{position:absolute;inset:auto 0 0 0;height:42vh;display:none;pointer-events:auto}
-  #toque button{position:absolute;bottom:20px;width:84px;height:84px;border-radius:50%;border:2px solid var(--borda);background:rgba(10,15,30,.45);color:#fff;font-size:28px}
-  body.toque #toque{display:block}
+  /* controles de toque (celular) */
+  #toque,#toqueLuta{display:none}
+  body.toque #toque,body.toque #toqueLuta{display:block}
   body.toque #mapa{bottom:auto;top:96px;width:130px;height:130px}
+  .t-volante{position:absolute;left:0;bottom:0;width:52%;height:58%;pointer-events:auto;touch-action:none}
+  .t-volante .trilho{position:absolute;left:24px;bottom:34px;width:min(240px,40vw);height:16px;border-radius:8px;background:rgba(10,15,30,.45);border:2px solid var(--borda)}
+  .t-volante .trilho::after{content:'';position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:rgba(255,255,255,.35)}
+  .t-volante .trilho i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.7);transition:transform .08s}
+  .t-volante.ativo .trilho i{background:rgba(250,204,21,.55);border-color:#facc15;transition:none}
+  .t-volante span{position:absolute;left:24px;bottom:8px;font-size:11px;color:rgba(255,255,255,.6);text-shadow:0 1px 3px #000}
+  .t-pedais{position:absolute;right:14px;bottom:16px;display:flex;gap:12px;align-items:flex-end;pointer-events:auto;touch-action:none}
+  .t-pedais button{border:2px solid var(--borda);background:rgba(10,15,30,.5);color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;border-radius:18px;padding:0}
+  .t-pedais .freio{width:84px;height:84px}
+  .t-pedais .gas{width:96px;height:130px;background:rgba(20,90,40,.5)}
+  .t-pedais button.on{background:rgba(250,204,21,.55);border-color:#facc15;transform:scale(.96)}
+  #toqueLuta{position:absolute;inset:0;pointer-events:none}
+  .t-direcional{position:absolute;left:0;bottom:0;width:45%;height:52%;pointer-events:auto;touch-action:none}
+  .t-direcional .base{position:absolute;left:30px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(10,15,30,.4);border:2px solid var(--borda)}
+  .t-direcional .base i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.7)}
+  .t-direcional.ativo .base i{background:rgba(250,204,21,.55);border-color:#facc15}
+  .t-direcional .s{position:absolute;font-size:13px;color:rgba(255,255,255,.55)}
+  .t-direcional .s.on{color:#facc15}
+  .s.c{top:4px;left:50%;transform:translateX(-50%)}.s.b{bottom:4px;left:50%;transform:translateX(-50%)}.s.e{left:6px;top:50%;transform:translateY(-50%)}.s.d{right:6px;top:50%;transform:translateY(-50%)}
+  .t-golpes{position:absolute;right:0;bottom:0;width:250px;height:200px;pointer-events:none}
+  .t-golpes button{position:absolute;width:78px;height:78px;border-radius:50%;padding:0;font-size:28px;line-height:1;border:2px solid var(--borda);background:rgba(10,15,30,.5);pointer-events:auto;touch-action:none}
+  .t-golpes small{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:#dbe3ee;margin:2px 0 0;text-transform:uppercase}
+  .t-golpes .g-soco{right:104px;bottom:18px}.t-golpes .g-chute{right:16px;bottom:56px}.t-golpes .g-poder{right:92px;bottom:106px}
+  .t-golpes .g-poder{opacity:.55}.t-golpes .g-poder.cheia{opacity:1;border-color:#facc15;box-shadow:0 0 16px rgba(250,204,21,.6)}
+  .t-golpes button.on{background:rgba(250,204,21,.55);border-color:#facc15;transform:scale(.94)}
+  body.celular .so-teclado{display:none!important}
+  body:not(.celular) .so-toque{display:none!important}
+  body.toque .luta-ajuda{display:none}
+  body.celular .t-opcoes kbd{display:none}
+  #gire{display:none;position:fixed;top:42%;left:16px;right:16px;border-radius:12px;z-index:60;padding:10px;text-align:center;font-weight:800;font-size:14px;background:rgba(225,6,0,.9);pointer-events:none}
+  @media (orientation:portrait){body.toque.jogando #gire{display:block}}
   .escudo-linha{display:flex;align-items:center;gap:6px;margin-top:6px}
   .escudo-linha .rotulo{font-size:9px}
   .escudo{flex:1;height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;min-width:80px}
@@ -195,7 +227,8 @@
   .escolha-status small{display:block;color:var(--suave);margin-top:2px}
   .bicho.cursor{outline:2px dashed #ffe7b0;outline-offset:2px}
   .bicho .arr{font-size:12px;color:#9fd8ff}
-  .btn-ajuda{position:absolute;top:96px;left:50%;transform:translateX(-50%);pointer-events:auto;padding:6px 14px;font-size:13px;border-radius:9px;background:var(--painel);border:1px solid var(--borda)}
+  .btns-luta{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
+  .btn-ajuda{padding:6px 14px;font-size:13px;border-radius:9px;background:var(--painel);border:1px solid var(--borda)}
   #ajudaLuta{position:fixed;inset:0;background:rgba(4,7,15,.8);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:50}
   #ajudaLuta .cartao{max-width:980px}
   .ajuda-grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -221,10 +254,51 @@
   .t-poder b{color:var(--aviso)}
   @media (max-width:760px){.treino{top:auto;bottom:10px;width:auto;right:12px}}
   @media (max-width:760px){.bichos{grid-template-columns:repeat(2,1fr)}.luta-ajuda{display:none}#bannerLuta{font-size:40px}}
+  /* tela baixa (celular deitado): HUD compacto */
+  @media (max-height:500px),(max-width:700px){
+    .topo{top:6px;left:6px;right:6px;gap:6px}
+    #hud .caixa{padding:5px 9px;border-radius:10px}
+    #hud .grande,.velo .grande{font-size:22px}
+    .velo{min-width:0;gap:8px}.velo .marcha{font-size:20px;min-width:16px}
+    .rpm{width:90px;height:5px;margin-top:3px}
+    .escudo{min-width:50px}.escudo-linha{margin-top:3px}
+    .central{min-width:0}.tempo{min-width:0}
+    .gp{max-width:22vw;gap:6px}.gp small{display:none}.gp b{font-size:12px}
+    .dica-dist{font-size:11px}
+    .info{top:62px;left:6px;font-size:11px;line-height:1.45;min-width:0;padding:4px 8px}
+    #hRecordeL{display:none}
+    #luzes{top:88px;padding:6px 8px;gap:6px}#luzes i{width:20px;height:20px}
+    #banner{font-size:30px}#banner small{font-size:14px}
+    #penal{padding:8px 18px}#penal b{font-size:20px}#penal span{font-size:30px}
+    #mapa,body.toque #mapa{top:62px;bottom:auto;right:6px;width:96px;height:96px}
+    .btns-hud,body.toque .btns-hud{top:164px;right:6px;gap:6px}
+    .btn-som{width:38px;height:38px;font-size:17px}
+    .luta-topo{top:6px;left:6px;right:6px;gap:6px}
+    .lutador{padding:5px 9px}.lutador .nome{font-size:13px}.lutador .nome small{font-size:10px}
+    .forca{height:14px;margin-top:4px}.forca b{font-size:10px;line-height:14px}
+    .energia{height:5px;margin-top:3px}.poder-txt{font-size:9px}
+    .relogio{min-width:0;padding:4px 10px}.relogio .grande{font-size:24px}.relogio .rotulo{font-size:8px}
+    .btns-luta{top:70px}
+    .btn-ajuda{padding:4px 10px;font-size:12px}
+    #bannerLuta{font-size:36px;white-space:normal;width:88vw}#bannerLuta small{font-size:14px}
+    .treino{top:84px;bottom:auto;right:auto;left:6px;width:auto;max-width:330px;padding:5px 9px;font-size:11px}
+    .t-golpe span{font-size:18px}.t-golpe small{font-size:10px}
+    .treino .t-stats,.treino .t-poder{display:none}
+    .t-opcoes button{padding:3px 6px;font-size:11px}
+    .tela{padding:8px}
+    .cartao{padding:16px 18px;border-radius:14px}
+    .grade-cab{margin:-16px -18px 10px;padding:12px 18px 8px;top:-8px}
+    .logo{font-size:30px}.sub{margin:4px 0 12px;font-size:12px}
+    .botoes{gap:7px}
+    button{padding:9px 14px;font-size:14px}
+    .bicho{min-height:0;padding:8px}.bicho b{font-size:14px}
+    .stats{margin:10px 0 4px}.stats b{font-size:18px}
+  }
 </style>
 </head>
 <body>
 <canvas id="cena"></canvas>
+<div id="gire">📱 Gire o celular: o jogo fica melhor deitado</div>
 
 <div id="hud" hidden>
   <div class="topo">
@@ -252,15 +326,13 @@
   </div>
   <div class="caixa" id="luzes"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="penal" hidden><b>PENALIDADE</b><span id="penalTxt"></span><small>escudo zerado</small></div>
-  <button class="btn-som" id="bSomHud" title="Som (M)">🔊</button>
+  <div class="btns-hud"><button class="btn-som" id="bPausaHud" title="Pausa (Esc)">⏸</button><button class="btn-som" id="bSomHud" title="Som (M)">🔊</button></div>
   <canvas id="mapa" width="400" height="400"></canvas>
   <div id="banner"></div>
   <div id="flash"></div>
   <div id="toque">
-    <button data-k="esq" style="left:20px">◀</button>
-    <button data-k="dir" style="left:118px">▶</button>
-    <button data-k="baixo" style="right:118px">■</button>
-    <button data-k="cima" style="right:20px">▲</button>
+    <div class="t-volante" id="tVolante"><div class="trilho"><i id="tVolanteBola"></i></div><span>arraste para os lados para virar</span></div>
+    <div class="t-pedais" id="tPedais"><button data-k="baixo" class="freio">FREIO</button><button data-k="cima" class="gas">ACELERA</button></div>
   </div>
 </div>
 
@@ -282,7 +354,11 @@
     </div>
   </div>
   <div id="bannerLuta"></div>
-  <button class="btn-ajuda" id="bAjudaHud" title="Ajuda (H)">❓ Ajuda (H)</button>
+  <div class="btns-luta"><button class="btn-ajuda" id="bAjudaHud" title="Ajuda (H)">❓ Ajuda<span class="so-teclado"> (H)</span></button><button class="btn-ajuda" id="bPausaLutaHud" title="Pausa (Esc)">⏸ Pausa</button></div>
+  <div id="toqueLuta">
+    <div class="t-direcional" id="tDir"><div class="base" id="tDirBase"><i id="tDirBola"></i><b class="s c">▲</b><b class="s b">▼</b><b class="s e">◀</b><b class="s d">▶</b></div></div>
+    <div class="t-golpes"><button data-g="golpe" class="g-soco">👊<small>soco</small></button><button data-g="chute" class="g-chute">🦶<small>chute</small></button><button data-g="poder" class="g-poder" id="tgPoder">⚡<small>poder</small></button></div>
+  </div>
   <div class="caixa treino" id="lTreino" hidden>
     <div class="rotulo" id="tTitulo">Treino</div>
     <div class="t-golpe"><span id="tUltimo">-</span><small id="tFonte">dê um golpe no boneco</small></div>
@@ -327,7 +403,7 @@
       <button id="bCampeonato">Novo campeonato<small>As 24 etapas em ordem · 3 tentativas</small></button>
       <button id="bLivre">Corrida livre<small>Escolha qualquer circuito</small></button>
       <button id="bSolo">Corrida solo<small>Sozinho na pista, sem tempo nem tráfego: aprenda o traçado</small></button>
-      <button id="bLuta">🥊 Luta no ringue<small>Os corredores viram bichos e lutam · contra o computador ou 2 jogadores</small></button>
+      <button id="bLuta">🥊 Luta no ringue<small>Os corredores viram bichos e lutam · contra o computador<span class="so-teclado"> ou 2 jogadores</span></small></button>
     </div>
     <div class="stats num">
       <div><span class="rotulo">Recorde</span><b id="mRecorde">0</b></div>
@@ -340,7 +416,9 @@
       <button id="bCamera">Câmera: atrás</button>
       <button id="bSom">Som: ligado</button>
     </div>
-    <p class="ajuda"><kbd>↑</kbd>/<kbd>W</kbd> acelera · <kbd>↓</kbd>/<kbd>S</kbd> freia · <kbd>←</kbd><kbd>→</kbd> esterça · <kbd>C</kbd> câmera · <kbd>M</kbd> som (ou 🔊 na tela) · <kbd>P</kbd>/<kbd>Esc</kbd> pausa. Controle de videogame também funciona.
+    <p class="ajuda so-toque">No celular: arraste o dedo para os lados na metade esquerda da tela para virar; segure <b>ACELERA</b> e <b>FREIO</b> à direita. ⏸ pausa.
+      O progresso é salvo sozinho neste navegador.</p>
+    <p class="ajuda so-teclado"><kbd>↑</kbd>/<kbd>W</kbd> acelera · <kbd>↓</kbd>/<kbd>S</kbd> freia · <kbd>←</kbd><kbd>→</kbd> esterça · <kbd>C</kbd> câmera · <kbd>M</kbd> som (ou 🔊 na tela) · <kbd>P</kbd>/<kbd>Esc</kbd> pausa. Controle de videogame também funciona.
       Cada carro ultrapassado vale 10 pontos (se ele te passar de volta, perde); etapa completa, +50. Chuva tira aderência e cria poças; à noite a pista é iluminada pelos refletores.
       O progresso é salvo sozinho neste navegador.</p>
     <p class="creditos">Traçados: <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener">bacinger/f1-circuits</a> (MIT). Jogo não oficial, sem vínculo com a Fórmula 1.</p>
@@ -385,12 +463,14 @@
     <div class="botoes">
       <button class="prim" id="bLutaCpu">Contra o computador<small>Você escolhe seu bicho; o do computador é sorteado</small></button>
       <button id="bLutaTreino">🎯 Treino<small>Sem tempo e sem rounds: treine os golpes num boneco · a força volta sozinha</small></button>
-      <button id="bLutaTreino2">🎯 Treino a 2 jogadores<small>Os dois treinam um contra o outro, sem tempo e sem rounds · a força volta sozinha</small></button>
-      <button id="bLuta2">2 jogadores<small>No mesmo teclado · J1 azul, J2 vermelho (podem escolher o mesmo bicho)</small></button>
+      <button id="bLutaTreino2" class="so-teclado">🎯 Treino a 2 jogadores<small>Os dois treinam um contra o outro, sem tempo e sem rounds · a força volta sozinha</small></button>
+      <button id="bLuta2" class="so-teclado">2 jogadores<small>No mesmo teclado · J1 azul, J2 vermelho (podem escolher o mesmo bicho)</small></button>
       <button id="bLutaVoltar">Voltar</button>
-      <button id="bAjudaModo">❓ Ajuda: teclas, golpes e poderes</button>
+      <button id="bAjudaModo">❓ Ajuda: controles, golpes e poderes</button>
     </div>
-    <p class="ajuda">
+    <p class="ajuda so-toque">No celular: o direcional à esquerda anda (◀ ▶), pula (▲) e defende (▼); à direita ficam 👊 soco, 🦶 chute e ⚡ poder (quando a barra amarela enche).
+      Puxe o direcional em sequência para os golpes especiais (veja a ❓ Ajuda). ⏸ pausa.</p>
+    <p class="ajuda so-teclado">
       <b style="color:#7fb0ff">J1 (azul)</b>: <kbd>←</kbd><kbd>→</kbd> anda · <kbd>↑</kbd> pula · <kbd>↓</kbd> defende · <kbd>.</kbd> (ou <kbd>Ctrl</kbd> direito) soca · <kbd>;</kbd> (ou <kbd>Shift</kbd> direito) chuta · <kbd>Enter</kbd> poder<br>
       <b style="color:#ff8a80">J2 (vermelho)</b>: <kbd>A</kbd><kbd>D</kbd> anda · <kbd>W</kbd> pula · <kbd>X</kbd> defende · <kbd>S</kbd> soca · <kbd>Z</kbd> chuta · <kbd>Espaço</kbd> poder<br>
       <b>Chutes</b>: em pé alcança mais longe que o soco · no ar é a <b>voadora</b> (a defesa só segura parte) · com ↓ (ou X) é a <b>rasteira</b>, que passa pela defesa e derruba, mas dá para pular por cima.<br>
@@ -431,7 +511,7 @@
       <button class="prim" id="bLutaRetomar">Continuar</button>
       <button id="bLutaReiniciar">Recomeçar a luta</button>
       <button id="bLutaSair">Sair para o menu</button>
-      <button id="bAjudaPausa">❓ Ajuda: teclas, golpes e poderes</button>
+      <button id="bAjudaPausa">❓ Ajuda: controles, golpes e poderes</button>
       <button id="bSomPausaLuta">Som: ligado</button>
     </div>
   </div>
