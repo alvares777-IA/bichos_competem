@@ -173,7 +173,7 @@ Precisa de Node.js só para alterar o código (jogar não precisa).
 
 ```
 npm install        # three + esbuild
-npm run build      # src/ → jogo.js
+npm run build      # src/ → jogo.js e marca a versão no index.html (jogo.js?v=…) para o navegador não usar um jogo.js velho do cache
 npm run dev        # recompila a cada alteração
 npm test           # simula as 24 pistas com o piloto automático
 node teste-luta.mjs        # luta: computador × computador nas 64 combinações, poderes, defesa, rounds

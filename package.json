@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "pistas": "node ferramentas/gerar-pistas.mjs dados/f1-circuits.geojson src/pistas-dados.js",
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=jogo.js",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=jogo.js && node ferramentas/versao.mjs",
     "dev": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=jogo.js --watch",
     "test": "node teste.mjs"
   },
