@@ -506,6 +506,7 @@ export function criarRender(canvas) {
 
   function redimensionar() {
     const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
@@ -1405,6 +1406,10 @@ export function criarRender(canvas) {
     return null;
   }
 
+  // ajusta o tamanho já ao abrir (sem isso o canvas fica no padrão 300×150 até o 1º resize)
+  // e acompanha qualquer mudança: janela, zoom, monitor com outra densidade de pixels
   window.addEventListener('resize', redimensionar);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(redimensionar).observe(canvas);
+  redimensionar();
   return { carregar, desenhar, redimensionar, renderer, apresentacao, tocarApresentacao, carregarRingue, desenharLuta, bichoAtual: () => ultimoBicho };
 }

@@ -78,6 +78,8 @@ try {
   ok(erros.length === 0, `shows sem erros de JavaScript${erros.length ? ': ' + erros.slice(0, 2).join(' | ') : ''}`);
   await navegar(PAGINA);
   await esperarAte(`__enduro.tela === 'corredores'`, 5000);
+  const res = await avaliar(`(() => { const c = document.getElementById('cena'), d = Math.min(devicePixelRatio || 1, 2); return [c.width, c.height, Math.round(c.clientWidth * d), Math.round(c.clientHeight * d)]; })()`);
+  ok(res[0] === res[2] && res[1] === res[3], `canvas já abre na resolução da tela, sem precisar redimensionar (${res[0]}×${res[1]} de ${res[2]}×${res[3]})`);
   await clicar('#bPalcoSair');
 
   console.log('menu');
